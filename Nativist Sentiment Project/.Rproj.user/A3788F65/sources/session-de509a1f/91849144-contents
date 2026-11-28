@@ -1,0 +1,31 @@
+####Full Corpus Cleaning######
+###setup#####
+libs <- c("tidyverse",
+          "rvest",
+          "polite",
+          "httr",
+          "stringr",
+          "lubridate",
+          "xml2",
+          "dplyr")
+install.packages(setdiff(libs, rownames(installed.packages())))
+lapply(libs, library, character.only = TRUE)
+
+df <- read_csv("/Users/zahrita/Documents/DissData/Data/ol_texts.csv")
+
+head(df)
+#Removing Repeats 
+df <- df %>%
+  group_by(date) %>%
+  filter(n() <= 8) %>%
+  ungroup()
+
+#Ordering by date
+df$date <- as.Date(df$date, format = "%d %B %Y")
+df <- df[order(df$date), ]
+head(df)
+
+boundary_pattern <-  '(?:</p>)?<p dir=\\"auto\\">([A-Za-z][^<]{0,150})</p><p dir=\\"auto\\">'
+
+boundaries <- str_extract_all(df$text, boundary_pattern)[[77]]
+head(boundaries)
